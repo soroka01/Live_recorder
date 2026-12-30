@@ -12,9 +12,9 @@ matter (`restart_pending`: something was saved since the program started).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
-import os
 import re
 import threading
 import time
@@ -57,7 +57,7 @@ class SettingsTiming:
 
 @dataclass(frozen=True)
 class _FileState:
-    version: str  # what the file looked like: its modification time and size ("missing": there is no file)
+    version: str  # what the file looked like: a hash of its bytes ("missing": there is no file)
     raw: bytes | None  # None: there is no file
     document: dict[str, Any]
     problem: str  # why it cannot be used ("" when it can)
@@ -103,13 +103,12 @@ class SettingsEditor:
         name = self.path.name
         try:
             with self.path.open("rb") as handle:
-                info = os.fstat(handle.fileno())
                 raw = handle.read()
         except FileNotFoundError:
             return _FileState("missing", None, {}, "")
         except OSError:
             return _FileState("unreadable", None, {}, tr("{name}: the file cannot be read", name=name))
-        version = f"{info.st_mtime_ns}-{len(raw)}"
+        version = hashlib.sha256(raw).hexdigest()  # (not the time: two edits can fall into one tick of the clock)
         try:
             document = json.loads(raw.decode("utf-8-sig"))
             if not isinstance(document, dict):

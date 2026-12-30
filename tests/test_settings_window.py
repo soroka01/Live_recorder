@@ -27,7 +27,6 @@ from live_recorder.core.settings_schema import FORBIDDEN_KEYS, SETTING_FIELDS, S
 
 TRAP_TOKEN = "TRAP_TOKEN_123"
 TRAP_HASH = "TRAP_HASH_456"
-EDITOR_MODULE = "live_recorder.core.settings_editor"
 
 
 def trap_document() -> dict:
@@ -421,6 +420,16 @@ class RefusalTests(EditorCase):
         for version in ("", "x", "missing", "0-0"):
             self.refused({"disk.resume_margin_gb": 14}, 409, version=version)
 
+    def test_an_edit_with_the_same_time_and_size_is_a_change_too(self) -> None:
+        self.put({"disk": {"min_free_gb": 20}})
+        before = self.path.stat()
+        seen = self.editor.describe()["version"]
+        self.put({"disk": {"min_free_gb": 30}})
+        os.utime(self.path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = self.path.stat()
+        self.assertEqual((after.st_mtime_ns, after.st_size), (before.st_mtime_ns, before.st_size))
+        self.refused({"disk.min_free_gb": 40}, 409, version=seen)
+
     def test_a_file_that_appears_or_disappears_is_a_change_too(self) -> None:
         seen = self.editor.describe()["version"]
         self.assertEqual(seen, "missing")
@@ -481,7 +490,7 @@ class WriteTests(EditorCase):
     def test_a_replace_that_is_refused_leaves_the_old_file_and_no_temporary_file(self) -> None:
         original = self.put()
         version = self.editor.describe()["version"]
-        with mock.patch(f"{EDITOR_MODULE}.os.replace", side_effect=PermissionError("held by an editor")) as replace:
+        with mock.patch("os.replace", side_effect=PermissionError("held by an editor")) as replace:
             with self.assertRaises(SettingsRefused) as caught:
                 self.editor.save(version, {"disk.min_free_gb": 30})
         self.assertEqual(replace.call_count, 4)
@@ -503,7 +512,7 @@ class WriteTests(EditorCase):
                 raise PermissionError("the editor holds it")
             real(source, target)
 
-        with mock.patch(f"{EDITOR_MODULE}.os.replace", side_effect=flaky):
+        with mock.patch("os.replace", side_effect=flaky):
             self.editor.save(version, {"disk.min_free_gb": 30})
         self.assertEqual(len(calls), 3)
         self.assertEqual(len(self.sleeps), 2)
@@ -513,7 +522,7 @@ class WriteTests(EditorCase):
     def test_another_error_of_the_disk_is_reported_and_cleaned_up(self) -> None:
         original = self.put()
         version = self.editor.describe()["version"]
-        with mock.patch(f"{EDITOR_MODULE}.os.replace", side_effect=OSError(28, "No space left on device")):
+        with mock.patch("os.replace", side_effect=OSError(28, "No space left on device")):
             with self.assertRaises(SettingsRefused) as caught:
                 self.editor.save(version, {"disk.min_free_gb": 30})
         self.assertEqual(caught.exception.status, 500)
@@ -529,7 +538,7 @@ class WriteTests(EditorCase):
             seen.append(Path(source).parent.samefile(Path(target).parent) and Path(source).name)
             real(source, target)
 
-        with mock.patch(f"{EDITOR_MODULE}.os.replace", side_effect=spy):
+        with mock.patch("os.replace", side_effect=spy):
             self.save({"disk.min_free_gb": 30})
         self.assertTrue(seen[0].startswith("config.json.") and seen[0].endswith(".tmp"), seen)
         self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ["config.json"], "no backup copy of a file that holds secrets")
