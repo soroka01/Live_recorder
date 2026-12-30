@@ -1,0 +1,9 @@
+streamlink>=8.5,<9
+imageio-ffmpeg>=0.6,<1
+rookie-cookies>=0.6,<1
+textual>=8.2,<9
+rich>=15,<16
+requests>=2.32,<3
+Telethon>=1.40,<2
+cryptg>=0.5,<1
+qrcode>=8.0,<9

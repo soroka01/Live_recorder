@@ -1,0 +1,49 @@
+{
+  "language": "en",
+  "output_root": "recordings",
+  "auth": {
+    "chrome_cookies": false
+  },
+  "telegram": {
+    "enabled": true,
+    "chat_id": -1001234567890,
+    "api_id": "PUT_API_ID_HERE",
+    "api_hash": "PUT_API_HASH_HERE",
+    "credentials_config_path": "",
+    "session_path": "data/telegram",
+    "auto_create_topics": true,
+    "upload_limit_bytes": 2000000000,
+    "min_file_mb": 2,
+    "min_duration_seconds": 60,
+    "workers": 1,
+    "parallel_parts": 8,
+    "max_attempts": 5,
+    "reconcile_max_checks": 3,
+    "reconcile_window_hours": 24,
+    "delete_after_upload": false
+  },
+  "web": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 8765,
+    "port_tries": 10,
+    "open_browser": false,
+    "max_previews": 8,
+    "preview_clip_seconds": 8,
+    "preview_refresh_minutes": 3
+  },
+  "bot": {
+    "enabled": false,
+    "token": "PUT_BOT_TOKEN_FROM_BOTFATHER_HERE",
+    "owner_id": 0,
+    "notify": true
+  },
+  "disk": {
+    "min_free_gb": 20,
+    "resume_margin_gb": 10,
+    "favorites_only_free_gb": 0
+  },
+  "tango": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"  # the page's JavaScript modules are tested with node
+      - name: Node is available
+        run: node --version
+      - name: Install the pinned dependencies
+        run: python -m pip install -r requirements.txt -c constraints.txt
+      - name: Run the test suites
+        env:
+          # Every suite builds its sandbox under this absolute folder and wipes it first: one suite at a time.
+          # (The `runner` context exists in a step, not at the level of the job.)
+          LIVE_TEST_SANDBOX: ${{ runner.temp }}\live_tests
+        run: python tests/run_all.py
+
+  package:
+    name: build the wheel
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build
+      - run: python -m build --wheel
+      - name: The wheel carries the page and the console style
+        shell: python
+        run: |
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          need = ["live_recorder/web/static/index.html", "live_recorder/web/static/js/main.js", "live_recorder/tui/live_recorder.tcss"]
+          missing = [n for n in need if n not in names]
+          assert not missing, missing

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "demo01",
+    "name": "Alpha"
+  },
+  {
+    "id": "demo02",
+    "name": "Bravo",
+    "favorite": true
+  },
+  {
+    "id": "tango-DemoAccount01XXXXXXXXX",
+    "name": "DemoStreamer01",
+    "site": "tango",
+    "handle": "demostreamer01"
+  }
+]

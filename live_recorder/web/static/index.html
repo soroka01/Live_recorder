@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="token" content="__TOKEN__">
+<meta name="lang" content="__LANG__">
+<title>Live Recorder — dashboard</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<link rel="modulepreload" href="/js/actions.js">
+<link rel="modulepreload" href="/js/api.js">
+<link rel="modulepreload" href="/js/dialogs.js">
+<link rel="modulepreload" href="/js/dom.js">
+<link rel="modulepreload" href="/js/drawer.js">
+<link rel="modulepreload" href="/js/drawer-files.js">
+<link rel="modulepreload" href="/js/favorites.js">
+<link rel="modulepreload" href="/js/feed.js">
+<link rel="modulepreload" href="/js/format.js">
+<link rel="modulepreload" href="/js/hash.js">
+<link rel="modulepreload" href="/js/i18n.js">
+<link rel="modulepreload" href="/js/i18n-ru.js">
+<link rel="modulepreload" href="/js/main.js">
+<link rel="modulepreload" href="/js/media.js">
+<link rel="modulepreload" href="/js/media-urls.js">
+<link rel="modulepreload" href="/js/player.js">
+<link rel="modulepreload" href="/js/poll.js">
+<link rel="modulepreload" href="/js/settings.js">
+<link rel="modulepreload" href="/js/store.js">
+<link rel="modulepreload" href="/js/summary.js">
+<link rel="modulepreload" href="/js/telegram.js">
+<link rel="modulepreload" href="/js/theme.js">
+<link rel="modulepreload" href="/js/tiles.js">
+<link rel="modulepreload" href="/js/toast.js">
+<link rel="modulepreload" href="/js/toolbar.js">
+<link rel="modulepreload" href="/js/wall.js">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-name">LIVE <b>RECORDER</b></span>
+    <span class="conn" id="conn" role="status"></span>
+  </div>
+  <div class="bar-meta" id="barMeta"></div>
+  <div class="bar-actions">
+    <button class="btn primary" id="btnWall" type="button" data-i-title="All broadcasts that are on air, at once" data-i>All broadcasts</button>
+    <button class="btn ghost" id="btnVideo" type="button" aria-pressed="true" data-i-title="Short clips in the tiles of the recordings in progress" hidden><span data-i>▶ Video</span> <b id="videoCount"></b></button>
+    <button class="btn ghost" id="btnImport" type="button" data-i>Import folders</button>
+    <button class="btn ghost" id="btnSettings" type="button" data-i-title="Settings from config.json: disk, Telegram upload, previews" data-i>⚙ Settings</button>
+    <button class="btn ghost" id="btnRestart" type="button" data-i>Restart</button>
+    <button class="btn ghost danger" id="btnQuit" type="button" data-i>Quit program</button>
+    <div class="seg lang-switch" role="group" data-i-aria-label="Interface language">
+      <button class="seg-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="seg-btn" type="button" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+    <button class="btn ghost" id="btnTheme" type="button" data-i-title="Light or dark theme" data-i-aria-label="Switch the theme">◐</button>
+    <!-- The project on GitHub, in a new tab. The same address is in pyproject.toml. -->
+    <a class="btn ghost gh-link" id="btnGithub" href="https://github.com/soroka01/Live_recorder" target="_blank" rel="noopener noreferrer" data-i-title="Open the project on GitHub" data-i-aria-label="Open the project on GitHub"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-text">GitHub</span></a>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="primary">
+    <div class="banner warn restart-banner" id="restartBanner" role="status" hidden>
+      <span data-i>Settings saved. They take effect after a restart.</span>
+      <button class="btn small" id="btnRestartNow" type="button" data-i>Restart now</button>
+    </div>
+    <div id="banners" aria-live="polite"></div>
+    <section class="tiles" data-i-aria-label="Summary">
+      <div class="tile rec"><span class="num" id="tRec">0</span><span class="lbl" data-i>recording</span><span class="lbl note" id="tSlow" hidden></span></div>
+      <div class="tile onl"><span class="num" id="tOnl">0</span><span class="lbl" data-i>online</span></div>
+      <div class="tile tot"><span class="num" id="tTot">0</span><span class="lbl" data-i>rooms</span></div>
+      <div class="tile off"><span class="num" id="tOff">0</span><span class="lbl" data-i>switched off</span></div>
+      <div class="tile disk"><span class="num" id="tDisk">—</span><span class="lbl" id="tDiskLbl" data-i>free on disk</span><span class="bar-fill" aria-hidden="true"><i id="tDiskBar"></i></span></div>
+    </section>
+
+    <section class="toolbar" data-i-aria-label="Rooms">
+      <div class="chips" id="chips" role="group" data-i-aria-label="Filter by state"></div>
+      <div class="chips site-chips" id="siteChips" role="group" data-i-aria-label="Filter by site" hidden></div>
+      <button class="chip fav-chip" id="favFilter" type="button" aria-pressed="false" data-i-title="Show only the favorite rooms"><span data-i>★ Favorites</span> <b>0</b></button>
+      <button class="btn ghost" id="btnFav" type="button" data-i-title="Favorites: turn on only them, turn off the others, mark rooms" data-i>★ Actions</button>
+      <input class="search" id="search" type="search" data-i-placeholder="Search by name or ID" data-i-aria-label="Search">
+      <div class="seg" role="group" data-i-aria-label="View">
+        <button type="button" id="viewCards" class="seg-btn on" aria-pressed="true" data-i>Tiles</button>
+        <button type="button" id="viewList" class="seg-btn" aria-pressed="false" data-i>List</button>
+      </div>
+      <button class="btn ghost" id="btnStartAll" type="button" data-i>Start all</button>
+      <button class="btn ghost" id="btnStopAll" type="button" data-i>Stop all</button>
+      <button class="btn ghost" id="btnPause" type="button" aria-pressed="false" data-i-title="Close recordings in progress and do not start new ones until you resume; uploading to Telegram continues" data-i>⏸ Pause recording</button>
+      <button class="btn primary" id="btnAdd" type="button" data-i>Add room</button>
+    </section>
+
+    <section class="rooms" id="rooms" aria-live="off"></section>
+    <p class="empty" id="empty" data-i hidden>Nothing here yet. Add a room or import the recordings folders.</p>
+  </div>
+
+  <aside class="side">
+    <section class="panel" id="tg" aria-label="Telegram">
+      <h2>Telegram</h2>
+      <div class="tg-line" id="tgLine"></div>
+      <div class="chips-row" id="tgChips"></div>
+      <div class="tg-note" id="tgNote" hidden></div>
+      <div class="transfers" id="transfers"></div>
+    </section>
+
+    <section class="panel" id="proc" data-i-aria-label="Process">
+      <h2 data-i>Process</h2>
+      <dl class="kv">
+        <dt data-i>CPU load</dt><dd id="pCpu">—</dd>
+        <dt data-i>Memory</dt><dd id="pMem">—</dd>
+        <dt data-i>Thread lag</dt><dd id="pLag">—</dd>
+        <dt data-i>Uptime</dt><dd id="pUp">—</dd>
+      </dl>
+    </section>
+
+    <section class="panel feed" data-i-aria-label="Events and log">
+      <div class="tabs" role="tablist" data-i-aria-label="Events and log">
+        <button class="tab on" id="tabEvents" type="button" role="tab" aria-selected="true" aria-controls="evPanel" data-i>Events</button>
+        <button class="tab" id="tabLog" type="button" role="tab" aria-selected="false" aria-controls="logPanel" tabindex="-1" data-i>Log</button>
+      </div>
+      <p class="tab-meta" id="cookies"></p>
+      <div class="log-tools" id="logTools" hidden>
+        <select id="logLevel" data-i-aria-label="Log level">
+          <option value="" data-i>All levels</option>
+          <option value="WARNING" data-i>Warnings and errors</option>
+          <option value="ERROR" data-i>Errors only</option>
+        </select>
+        <input id="logQ" type="search" data-i-placeholder="Filter by text" autocomplete="off" data-i-aria-label="Filter the log">
+      </div>
+      <div class="panel-body" id="evPanel" role="tabpanel" aria-labelledby="tabEvents"><ul class="events" id="events"></ul></div>
+      <div class="panel-body" id="logPanel" role="tabpanel" aria-labelledby="tabLog" hidden><pre class="log" id="log"></pre></div>
+    </section>
+  </aside>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle" aria-hidden="true" inert>
+  <div class="dr-head">
+    <h2 id="drTitle"></h2>
+    <button class="btn small ghost" id="drClose" type="button" data-i-aria-label="Close">✕</button>
+  </div>
+  <div class="dr-body">
+    <div class="dr-media" id="drMedia"></div>
+    <div class="dr-actions" id="drActions"></div>
+    <dl class="kv" id="drInfo"></dl>
+    <div class="dr-files" id="drFiles" hidden></div>
+    <div class="dr-gallery" id="drGallery" hidden></div>
+  </div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+<dialog id="dlgAdd" aria-labelledby="addTitle">
+  <form method="dialog" class="dlg" id="formAdd">
+    <h3 id="addTitle" data-i>Add room</h3>
+    <label><span><span data-i>bigo.tv / tango.me links or IDs</span> <small data-i>(several at once, separated by spaces, commas or new lines)</small></span>
+      <textarea id="addInput" name="input" rows="3" autocomplete="off" spellcheck="false" data-i-placeholder="https://www.bigo.tv/…
+https://www.tango.me/name" required></textarea>
+    </label>
+    <p><small data-i>Tango: paste the profile link (tango.me/name) or tango:name. A link to the broadcast itself stops working when the broadcast ends; adding by a Tango link takes a few seconds.</small></p>
+    <label><span><span data-i>Name for the folder</span> <small data-i>(optional if there is one room)</small></span>
+      <input id="addName" name="name" autocomplete="off" maxlength="60" data-i-placeholder="For example, Bravo">
+    </label>
+    <label class="check"><input type="checkbox" id="addFav" name="favorite"><span><span data-i>Add to favorites right away</span> <small data-i>(only for rooms that are not in the list yet)</small></span></label>
+    <p class="form-error" id="addError" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="addCancel" data-i>Cancel</button>
+      <button class="btn primary" type="submit" id="addOk" data-i>Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgSettings" class="settings" aria-labelledby="setTitle">
+  <form class="dlg set-dlg" id="formSettings" novalidate>
+    <div class="set-head">
+      <h3 id="setTitle" data-i>⚙ Settings</h3>
+      <button class="btn small ghost" id="setClose" type="button" data-i-aria-label="Close">✕</button>
+    </div>
+    <p class="set-intro" data-i>Settings from config.json. Changes take effect after the program is restarted. Tokens, keys and file paths are not shown here: they are edited in the file itself.</p>
+    <p class="set-note" id="setNote" hidden></p>
+    <p class="form-error" id="setError" role="alert" hidden></p>
+    <button class="btn small" id="setReload" type="button" data-i hidden>Refresh the window (unsaved values will be lost)</button>
+    <div class="set-body" id="setBody"></div>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="setCancel" data-i>Close</button>
+      <button class="btn primary" type="submit" id="setSave" data-i disabled>Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgFav" aria-labelledby="favTitle">
+  <div class="dlg">
+    <h3 id="favTitle"><span data-i>★ Favorites</span> <span class="muted" id="favTitleCount"></span></h3>
+    <p data-i>Mark rooms with a star on the tile (or with the F key on the selected tile). The star is remembered in rooms.json.</p>
+    <div class="fav-list" id="favBody"></div>
+    <div class="dlg-actions"><button class="btn primary" id="favClose" type="button" data-i>Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgConfirm" aria-labelledby="cTitle">
+  <form method="dialog" class="dlg">
+    <h3 id="cTitle"></h3>
+    <p id="cText"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="cCancel" data-i>Cancel</button>
+      <button class="btn primary" type="submit" id="cOk">Yes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPlayer" class="player" aria-labelledby="pTitle">
+  <div class="player-box">
+    <div class="player-head">
+      <h3 id="pTitle"></h3>
+      <span class="pill" id="pState"></span>
+      <span class="spacer"></span>
+      <button class="btn small ghost" type="button" id="pCompat" data-i-title="If the video does not play: the server re-encodes it to lightweight H.264" data-i hidden>Compatibility mode</button>
+      <button class="btn small ghost" type="button" id="pClose" data-i>Close</button>
+    </div>
+    <video id="pVideo" autoplay muted playsinline controls></video>
+    <p class="player-note" id="pNote" hidden></p>
+  </div>
+</dialog>
+
+<dialog id="dlgWall" class="wall" aria-labelledby="wallTitle">
+  <div class="wall-box">
+    <div class="player-head">
+      <h3 id="wallTitle" data-i>All broadcasts</h3>
+      <span class="pill" id="wallCount"></span>
+      <span class="spacer"></span>
+      <button class="btn small ghost" type="button" id="wallClose" data-i>Close</button>
+    </div>
+    <p class="player-note" id="wallNote" hidden></p>
+    <div class="wall-grid" id="wallGrid"></div>
+    <p class="empty" id="wallEmpty" data-i hidden>No rooms are being recorded right now.</p>
+  </div>
+</dialog>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

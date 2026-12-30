@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "live-recorder"
+version = "0.1.0"
+description = "Record public live streams (bigo.tv, tango.me) to MP4 and deliver them to a Telegram forum, with a console panel, a local web dashboard and a control bot."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "soroka01" }]
+keywords = ["live-stream", "recorder", "hls", "ffmpeg", "telegram", "telethon", "textual", "bigo", "tango"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video",
+]
+dynamic = ["dependencies"]
+
+# The same address is behind the GitHub button of the dashboard (web/static/index.html).
+[project.urls]
+Repository = "https://github.com/soroka01/Live_recorder"
+Issues = "https://github.com/soroka01/Live_recorder/issues"
+
+# The program keeps its data (config.json, rooms.json, data/, logs/, recordings/) next to its code, so it is run from a clone
+# (`start.bat` / `python main.py`); `pip install -e .` is for development only.
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["live_recorder*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"live_recorder.tui" = ["*.tcss"]
+"live_recorder.web" = ["static/*", "static/js/*"]

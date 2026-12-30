@@ -1,0 +1,7 @@
+# Normalise line endings in the repository; Windows checkouts get CRLF where it matters.
+* text=auto
+*.bat text eol=crlf
+# The licence text must stay byte-for-byte as published.
+LICENSE text eol=lf
+*.png binary
+*.jpg binary
