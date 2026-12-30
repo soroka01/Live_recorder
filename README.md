@@ -1,44 +1,53 @@
-# Live Recorder
+# 🔴 Live Recorder
+
+> Records public live streams from bigo.tv and tango.me to MP4 and delivers them to a Telegram forum, with a console, a local web dashboard and a control bot.
 
 🌐 **Language / Язык:** [English](README.md) · [Русский](README_RU.md)
 
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-![Python 3.12 | 3.13 | 3.14](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
-<!-- CI badge: add after the first push -->
+![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)
+![Telethon](https://img.shields.io/badge/Telethon-1.45-26A5E4?logo=telegram&logoColor=white)
+![Textual](https://img.shields.io/badge/Textual-8.x-5A4FCF)
+![streamlink](https://img.shields.io/badge/streamlink-8.6-2C5BB4)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-bundled-007808?logo=ffmpeg&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-journal-003B57?logo=sqlite&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+[![CI](https://github.com/soroka01/Live_recorder/actions/workflows/ci.yml/badge.svg)](https://github.com/soroka01/Live_recorder/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+## 📌 Overview
 
 Live Recorder watches a list of rooms on **bigo.tv** and **tango.me**, records every public live broadcast to MP4 files
 (split into 15-minute parts, no re-encoding), and can deliver the finished parts to a **Telegram forum** (one topic per
 room) from your own Telegram account. It is controlled from a full-screen console, a local web dashboard or a Telegram bot.
 
-It is meant for free, public broadcasts; paid and private shows are not recorded. Please read the [Disclaimer](#disclaimer)
-before you use it.
+> [!WARNING]
+> Live Recorder is meant for free, public broadcasts; paid and private shows are not recorded. Please read the [Disclaimer](#️-disclaimer)
+> before you use it.
 
-## Contents
+## 🧭 Contents
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Requirements](#requirements)
-- [Quick start](#quick-start)
-- [Configuration](#configuration)
-- [Setting up Telegram delivery](#setting-up-telegram-delivery)
-- [Setting up the control bot](#setting-up-the-control-bot)
-- [Rooms and rooms.json](#rooms-and-roomsjson)
-- [Using the program](#using-the-program): [console](#the-console) · [dashboard](#the-web-dashboard) · [bot](#the-telegram-bot) · [settings window](#the-settings-window) · [language](#interface-language) · [stopping and restarting](#stopping-and-restarting)
-- [Disk guard and pausing](#disk-guard-and-pausing)
-- [Statuses, throttling and health indicators](#statuses-throttling-and-health-indicators)
-- [Tango notes](#tango-notes)
-- [Chrome cookies (Bigo, optional)](#chrome-cookies-bigo-optional)
-- [Where files live](#where-files-live)
-- [How it works](#how-it-works)
-- [Project layout and development](#project-layout-and-development)
-- [Tests](#tests)
-- [Troubleshooting](#troubleshooting)
-- [Disclaimer](#disclaimer)
-- [License](#license)
-- [Dependencies and acknowledgements](#dependencies-and-acknowledgements)
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [How it works](#️-how-it-works)
+- [Quick start](#-quick-start)
+- [Configuration](#️-configuration)
+- [Setting up Telegram delivery](#-setting-up-telegram-delivery)
+- [Setting up the control bot](#-setting-up-the-control-bot)
+- [Rooms and rooms.json](#-rooms-and-roomsjson)
+- [Using the program](#️-using-the-program): [console](#the-console) · [dashboard](#the-web-dashboard) · [bot](#the-telegram-bot) · [settings window](#the-settings-window) · [language](#interface-language) · [stopping and restarting](#stopping-and-restarting)
+- [Disk guard and pausing](#-disk-guard-and-pausing)
+- [Statuses, throttling and health indicators](#-statuses-throttling-and-health-indicators)
+- [Tango notes](#-tango-notes)
+- [Chrome cookies (Bigo, optional)](#-chrome-cookies-bigo-optional)
+- [Where files live](#-where-files-live)
+- [Project layout and development](#️-project-layout-and-development)
+- [Tests](#-tests)
+- [Troubleshooting](#-troubleshooting)
+- [Disclaimer](#️-disclaimer)
+- [Dependencies and acknowledgements](#-dependencies-and-acknowledgements)
+- [License](#-license)
 
-## Features
+## ✨ Features
 
 - **Two sites:** Bigo (by room ID or link) and Tango (by profile link or name). Rooms are checked every 30 seconds;
   a room that goes on air starts recording by itself.
@@ -59,34 +68,62 @@ before you use it.
 - **Safe by default:** the dashboard listens on `127.0.0.1` only and every action needs a per-run secret; secrets stay in
   `config.json` and are never written to the log; Chrome cookies are off unless you enable them.
 
-## Screenshots
+## 📸 Screenshots
 
 ![The web dashboard (dark theme): room tiles, Telegram panel, process panel, events](docs/images/dashboard.png)
 *The web dashboard, dark theme: room tiles with live previews, the Telegram upload panel, process figures and the event feed.*
 
-![The web dashboard (light theme)](docs/images/dashboard-light.png)
-*The same dashboard in the light theme (the ◐ button switches it).*
+| The same dashboard in the light theme (the ◐ button switches it). | The console: the table of rooms, the Telegram upload bar and the key hints in the footer. |
+| --- | --- |
+| ![The web dashboard (light theme)](docs/images/dashboard-light.png) | ![The console: table of rooms, Telegram bar, key hints](docs/images/console.svg) |
 
-![The console: table of rooms, Telegram bar, key hints](docs/images/console.svg)
-*The console: the table of rooms, the Telegram upload bar and the key hints in the footer.*
+| The settings window of the dashboard (⚙ Settings). | The Telegram bot: one panel message with buttons, refreshed by itself. |
+| --- | --- |
+| ![The settings window of the dashboard](docs/images/settings.png) | ![The Telegram control bot: the panel message with buttons](docs/images/bot.png) |
 
-![The settings window of the dashboard](docs/images/settings.png)
-*The settings window of the dashboard (⚙ Settings).*
+## 🏗️ How it works
 
-![The Telegram control bot: the panel message with buttons](docs/images/bot.png)
-*The Telegram bot: one panel message with buttons, refreshed by itself.*
+```mermaid
+flowchart LR
+    RJ[("rooms.json")] --> MON["Monitor<br/>one thread per room"]
+    GUARD["Disk guard / manual pause"] -. holds .-> MON
+    MON -- "every 30 s" --> PROBE["Probe<br/>Bigo or Tango"]
+    PROBE -- "on air + stream" --> REC["Recorder<br/>streamlink to ffmpeg segment,<br/>15-min MP4 parts"]
+    REC --> FILES[("recordings/...<br/>part001.mp4")]
+    FILES --> SCAN["Scanner<br/>every 15 s: complete MP4?"]
+    SCAN --> J[("Journal<br/>data/uploads.sqlite3")]
+    J --> UP["Uploader<br/>Telethon userbot, one topic per room"]
+    UP -- "confirmed" --> J
+    J --> CLEAN["Cleaner<br/>delete_after_upload"]
+    CLEAN --> FILES
+```
 
-## Requirements
+The **monitor** runs one thread per room. Each check asks the site's *probe* whether the room is on air and, if so, for an HLS
+stream. The **recorder** reads the stream through [streamlink](https://streamlink.github.io/) and pipes it into one `ffmpeg`
+process per recording, which copies it without re-encoding into numbered MP4 segments (`-f segment -segment_time 900`). The
+**scanner** looks at the recordings folder every 15 seconds and registers complete parts in the **journal** (SQLite). The
+**uploader** (its own thread with an asyncio loop) takes pending files from the journal, checks them with ffmpeg, finds or
+creates the room's topic, uploads the file in 512 KB chunks and records the message ID. The **cleaner** deletes a local file
+only when the journal says it was delivered, if you enabled that. Console, dashboard and bot are three front ends over one
+`Backend` object that serialises changes to the room list under a single lock. The **disk guard** and the **pause** are
+"holds" on the monitor: they close recordings through the same path as a manual stop. Everything is wired together in one place
+(`live_recorder/app.py`) without global state.
+
+For a code map and where to change things, see [docs/development.md](docs/development.md).
+
+## 🚀 Quick start
+
+### Requirements
 
 - **Windows 10 or 11.** The launcher scripts are `.bat` files and the program uses Windows APIs.
 - **Python 3.12, 3.13 or 3.14**, available as `py` or `python` on `PATH`.
 - **For Telegram delivery (optional):** a Telegram account, an `api_id` and `api_hash` from
   [my.telegram.org](https://my.telegram.org), and a forum-enabled supergroup ("topics" switched on).
 - **ffmpeg** is not installed by hand: the `imageio-ffmpeg` package brings a bundled `ffmpeg.exe`.
-- **Google Chrome** is needed only for the optional [Chrome cookies](#chrome-cookies-bigo-optional) feature.
+- **Google Chrome** is needed only for the optional [Chrome cookies](#-chrome-cookies-bigo-optional) feature.
 - A disk with room for recordings. Streams are copied as they are, so size depends on the broadcasters' bitrate.
 
-## Quick start
+### Installation
 
 1. Install Python 3.12 or newer (the `py` launcher or `python` must be on `PATH`).
 2. Get the code and start it:
@@ -103,26 +140,30 @@ before you use it.
    delete `.venv\.live-tui-v1` to make `start.bat` install the dependencies again. (To install exactly the versions the tests
    run against, use `pip install -r requirements.txt -c constraints.txt` inside `.venv`.)
 
+### Run
+
 **What happens on the very first start, without `config.json`:**
 
 - Recordings go to the `recordings` folder next to `main.py`.
 - Telegram delivery is **off**: the console's Telegram bar says "Telegram: upload is off · config.json not found.
   Recordings pile up on disk." Recordings simply stay on disk.
 - The control bot is off. The web dashboard is on at `http://127.0.0.1:8765/` (the console shows the address in its
-  subtitle; press `W` to open it in the browser). The disk guard is on (20 GB reserve, see [Disk guard](#disk-guard-and-pausing)), Tango is on.
+  subtitle; press `W` to open it in the browser). The disk guard is on (20 GB reserve, see [Disk guard](#-disk-guard-and-pausing)), Tango is on.
 - An empty `rooms.json` is created, and because the list is empty the console opens the **Add room** dialog.
 
 **Add your first rooms** in the dialog (or press `A` later). Type a Bigo ID or link, or a Tango profile link, and optionally a
-folder name. Details: [Rooms and rooms.json](#rooms-and-roomsjson). The room is monitored at once; when it is on air, the
+folder name. Details: [Rooms and rooms.json](#-rooms-and-roomsjson). The room is monitored at once; when it is on air, the
 status changes to `RECORDING`.
-
-To change anything else (Telegram, the bot, the disk guard...), create `config.json` next to `main.py`. Copy
-`config.example.json` and edit it ([Configuration](#configuration)). The file is read once at start; after editing it, restart
-with `restart.bat` or stop with `stop.bat` and start again.
 
 To stop the program use `Q` in the console, the **Quit program** button on the dashboard, or `stop.bat` from another window.
 
-## Configuration
+### Configuration
+
+To change anything else (Telegram, the bot, the disk guard...), create `config.json` next to `main.py`. Copy
+`config.example.json` and edit it ([Configuration](#️-configuration)). The file is read once at start; after editing it, restart
+with `restart.bat` or stop with `stop.bat` and start again.
+
+## ⚙️ Configuration
 
 Settings live in `config.json` next to `main.py` (a UTF-8 JSON object; `config.example.json` is a template). Every key is
 optional. A mistake in one section affects only that section (the feature is switched off or its default is used; the
@@ -138,7 +179,7 @@ for you; everything else is edited in the file.
 | --- | --- | --- | --- |
 | `language` | `"en"` | Interface language of the console, dashboard and bot: `"en"` or `"ru"`. Anything else gives English and a note in the log. | yes ("Language / Язык") |
 | `output_root` | `"recordings"` | Folder for recordings. A relative path is taken from the folder with `main.py`. Must be a non-empty string, otherwise the program refuses to start. | no |
-| `auth.chrome_cookies` | `false` | Read the Bigo cookies of your local Chrome profile ([details](#chrome-cookies-bigo-optional)). | yes |
+| `auth.chrome_cookies` | `false` | Read the Bigo cookies of your local Chrome profile ([details](#-chrome-cookies-bigo-optional)). | yes |
 | `tango.enabled` | `true` | `false` switches Tango off entirely: its rooms stay in the list but are not checked or recorded. | yes (confirmation) |
 | `telegram.enabled` | `true` when the section exists | `false` turns delivery off. | no |
 | `telegram.chat_id` | none, required | The forum supergroup that receives the recordings (a number such as `-1001234567890`). | no |
@@ -200,10 +241,11 @@ Example with Telegram delivery and the bot (use your own values; `-1001234567890
 }
 ```
 
-`config.json`, `rooms.json`, `data/` and `*.session` hold your secrets and personal data and are excluded by `.gitignore`.
-Never publish them.
+> [!WARNING]
+> `config.json`, `rooms.json`, `data/` and `*.session` hold your secrets and personal data and are excluded by `.gitignore`.
+> Never publish them.
 
-## Setting up Telegram delivery
+## 📤 Setting up Telegram delivery
 
 Delivery is optional. Without it, recordings stay in the recordings folder. The uploader signs in to **your own Telegram
 account** (a "userbot", not a bot) and posts the files into a supergroup with topics.
@@ -266,8 +308,10 @@ the console shows `backlog N (U)`. Press `U` (the **Backlog** button), the dashb
 
 ### What `delete_after_upload` guarantees
 
-With `"delete_after_upload": true`, a recording is **permanently deleted from the disk** (it does not go to the Recycle Bin)
-after Telegram has confirmed the delivery. A deletion is attempted only when all of these are true:
+> [!WARNING]
+> With `"delete_after_upload": true`, a recording is **permanently deleted from the disk** (it does not go to the Recycle Bin) after Telegram has confirmed the delivery.
+
+A deletion is attempted only when all of these are true:
 
 - the journal says the file is *uploaded* and holds the message ID, either from the answer to the send request or from a
   check against the topic after a lost answer;
@@ -288,7 +332,7 @@ starts over. If the answer to the final request is lost, the file becomes *uncon
 file name, size and marker, so there are no duplicates. Telegram flood waits are honoured, a frozen connection is rebuilt, and
 an interrupted upload continues after a restart. State is kept in `data/uploads.sqlite3`.
 
-## Setting up the control bot
+## 🤖 Setting up the control bot
 
 The bot lets you watch and control the program from your phone. It answers **only its owner**, only in a private chat; groups
 and everyone else are ignored without a word.
@@ -316,7 +360,7 @@ send `/revoke` to @BotFather and put the new token into the file. One token must
 (Telegram answers with error 409, and the program waits). A refused token (401) switches the bot off. What the bot does is
 described in [The Telegram bot](#the-telegram-bot).
 
-## Rooms and rooms.json
+## 📋 Rooms and rooms.json
 
 A *room* is one broadcaster you want to follow. The list is stored in `rooms.json`, which the program creates and rewrites
 itself whenever you add, remove, enable or star a room. Edit it by hand only while the program is stopped, otherwise your
@@ -381,7 +425,7 @@ that has already ended cannot be resolved, and the program asks for a profile li
 to the streamer's account, so if the streamer renames themselves, the room, its folder and its Telegram topic stay the same.
 Looking a streamer up takes a few seconds; up to ten Tango links are handled per request, within about 40 seconds.
 
-## Using the program
+## 🕹️ Using the program
 
 ### The console
 
@@ -439,7 +483,7 @@ reachable from outside the PC. Double clicks are ignored while an action is in f
 
 ### The Telegram bot
 
-With the bot configured ([setup](#setting-up-the-control-bot)), send it:
+With the bot configured ([setup](#-setting-up-the-control-bot)), send it:
 
 | Command | What it does |
 | --- | --- |
@@ -497,7 +541,7 @@ program's language. Anything that is not translated is shown in English.
 - `restart.bat` restarts the program in the same window where it runs (or just starts it if it is not running).
 - A second copy cannot be started: `start.bat` says that the program is already running.
 
-## Disk guard and pausing
+## 💾 Disk guard and pausing
 
 **Reserve (stage 2).** When free space on the drive with the recordings drops below `disk.min_free_gb` (20 GB), running
 recordings are **closed cleanly** and new ones are not started; rooms keep being checked, and a room that is on air shows
@@ -524,7 +568,7 @@ off stay off and you need not remember which to re-enable. A pause survives a re
 forgotten pause from costing you broadcasts, the log, a banner, a console line and a bot message mention it at start. If
 several reasons apply at once the status lists them, for example `paused: low disk space, manually`.
 
-## Statuses, throttling and health indicators
+## 🚦 Statuses, throttling and health indicators
 
 | Status (console / dashboard) | Meaning |
 | --- | --- |
@@ -546,7 +590,7 @@ checked again after 5 seconds. If recordings keep ending within a minute, each f
 limiting requests: the room shows `error: the site is limiting requests (HTTP 429)` and waits at least its normal error pause and
 as long as `Retry-After` asks (at most 600 seconds). The dashboard counts refusals per site over the last hour and shows a
 banner ("... limited requests N times in the last hour"); the log gets one line at the first refusal and then at most one per
-10 minutes per site. For Tango a 403 means something else (see [Tango notes](#tango-notes)) and is not treated this way.
+10 minutes per site. For Tango a 403 means something else (see [Tango notes](#-tango-notes)) and is not treated this way.
 
 **Slow parts.** When the scanner sees a finished part it works out how long it took to fill (its closing time minus the closing
 time of the previous part, or the session start for the first one). A part that took longer than 110 % of its length plus
@@ -558,7 +602,7 @@ shows the total. The counter lives in memory and restarts with the program.
 95th percentile of the last minute and, in brackets, the worst case. Up to 50 ms is normal, 50-200 ms means the machine is
 busy, more than 200 ms is an overload in which recordings may get gaps (look for `⚠` badges).
 
-## Tango notes
+## 📡 Tango notes
 
 - Public broadcasts are recorded **anonymously**: the program acts like an ordinary visitor of tango.me and never signs in.
 - A **paid private ("Premium") show** appears as `PRIVATE` and is **not recorded**; the program does not try to get around it.
@@ -575,7 +619,7 @@ busy, more than 200 ms is an overload in which recordings may get gaps (look for
 - Tango can be switched off with `"tango": {"enabled": false}`. Its rooms stay in the list and on disk, show "Tango is off in
   config.json (tango.enabled)", and are not checked.
 
-## Chrome cookies (Bigo, optional)
+## 🍪 Chrome cookies (Bigo, optional)
 
 **What this is for.** In its API answer Bigo marks some rooms `needLogin`: they are shown only to signed-in viewers. Public
 rooms do not need this. If you want to record such rooms, the program can use the cookies of **your own signed-in Chrome**.
@@ -593,10 +637,10 @@ rooms do not need this. If you want to record such rooms, the program can use th
   Chrome completely, start (or wait for the retry), and you can open Chrome again afterwards.
 - **Risks:** enabling it means a program reads data from your browser profile. Do it deliberately, only on a PC you control,
   and only with an account you are willing to use for this. Using a signed-in account with an automated tool may be against
-  Bigo's terms (see the [Disclaimer](#disclaimer)). A room that needs a login and is checked without cookies cannot be
+  Bigo's terms (see the [Disclaimer](#️-disclaimer)). A room that needs a login and is checked without cookies cannot be
   recorded; it may appear as `ONLINE · NO HLS`.
 
-## Where files live
+## 📁 Where files live
 
 Everything sits next to `main.py` unless you moved `output_root`.
 
@@ -617,37 +661,7 @@ Everything sits next to `main.py` unless you moved `output_root`.
 The log has every check, HTTP codes and safe response fields, status changes, ffmpeg output, Telegram events and full
 tracebacks. Each room's thread is named `room-<room id>`. Secret tokens, cookie values and signed stream URLs are not logged.
 
-## How it works
-
-```mermaid
-flowchart LR
-    RJ[("rooms.json")] --> MON["Monitor<br/>one thread per room"]
-    GUARD["Disk guard / manual pause"] -. holds .-> MON
-    MON -- "every 30 s" --> PROBE["Probe<br/>Bigo or Tango"]
-    PROBE -- "on air + stream" --> REC["Recorder<br/>streamlink to ffmpeg segment,<br/>15-min MP4 parts"]
-    REC --> FILES[("recordings/...<br/>part001.mp4")]
-    FILES --> SCAN["Scanner<br/>every 15 s: complete MP4?"]
-    SCAN --> J[("Journal<br/>data/uploads.sqlite3")]
-    J --> UP["Uploader<br/>Telethon userbot, one topic per room"]
-    UP -- "confirmed" --> J
-    J --> CLEAN["Cleaner<br/>delete_after_upload"]
-    CLEAN --> FILES
-```
-
-The **monitor** runs one thread per room. Each check asks the site's *probe* whether the room is on air and, if so, for an HLS
-stream. The **recorder** reads the stream through [streamlink](https://streamlink.github.io/) and pipes it into one `ffmpeg`
-process per recording, which copies it without re-encoding into numbered MP4 segments (`-f segment -segment_time 900`). The
-**scanner** looks at the recordings folder every 15 seconds and registers complete parts in the **journal** (SQLite). The
-**uploader** (its own thread with an asyncio loop) takes pending files from the journal, checks them with ffmpeg, finds or
-creates the room's topic, uploads the file in 512 KB chunks and records the message ID. The **cleaner** deletes a local file
-only when the journal says it was delivered, if you enabled that. Console, dashboard and bot are three front ends over one
-`Backend` object that serialises changes to the room list under a single lock. The **disk guard** and the **pause** are
-"holds" on the monitor: they close recordings through the same path as a manual stop. Everything is wired together in one place
-(`live_recorder/app.py`) without global state.
-
-For a code map and where to change things, see [docs/development.md](docs/development.md).
-
-## Project layout and development
+## 🗂️ Project layout and development
 
 ```text
 main.py                  process entry point: single-instance lock, log, settings, Telegram sign-in, console
@@ -670,7 +684,7 @@ Everything the program needs to know about a place is in `core/paths.py`; every 
 "what to change where" table, the module map and notes on the Tango protocol and the delivery pipeline are in
 [docs/development.md](docs/development.md).
 
-## Tests
+## 🧪 Tests
 
 ```bat
 .venv\Scripts\python.exe tests\run_all.py
@@ -699,7 +713,7 @@ letters left outside the catalogs. To add a string: write it with `tr("...")` (o
 the matching `ru_*.py`. To add a language, add its code to `LANGUAGES` in `live_recorder/i18n/__init__.py` and create
 `<code>_*.py` catalogs next to the Russian ones.
 
-## Troubleshooting
+## 🩺 Troubleshooting
 
 **`start.bat` says Python 3.12, 3.13 or 3.14 was not found.** Install one of them and make sure `py` or `python` works in a new terminal. The launcher tries `py -3.14`, `py -3.13` and `py -3.12`, then `python`; it needs them only to create `.venv` on the first start.
 
@@ -730,7 +744,7 @@ no attempts are spent, and uploading continues when the cause is fixed.
 **FloodWait.** Telegram asked the account to slow down. The uploader waits as long as Telegram says and goes on; if the final
 request was involved, the file is checked against the topic before anything is resent.
 
-**Chrome cookies are locked.** See [Chrome cookies](#chrome-cookies-bigo-optional): close Chrome completely. The program retries
+**Chrome cookies are locked.** See [Chrome cookies](#-chrome-cookies-bigo-optional): close Chrome completely. The program retries
 after a minute and keeps recording public broadcasts in the meantime.
 
 **A room shows `ONLINE · NO HLS`.** The site reports a broadcast but gives no public stream (Bigo: some mobile or multi-guest
@@ -752,9 +766,10 @@ Such a part is never uploaded; it stays on disk.
 
 **Recording fails for a room with a very long name.** Windows limits a path to 259 characters unless long paths are enabled (registry value `LongPathsEnabled = 1`). The default recordings folder lies inside the program's folder, which makes the paths longer than a short folder would. If a room name is very long, enable long paths in Windows or point `output_root` in `config.json` at a short folder such as `D:\rec`.
 
-## Disclaimer
+## ⚠️ Disclaimer
 
-**Please read this carefully.**
+> [!IMPORTANT]
+> **Please read this carefully.**
 
 - **Public broadcasts only.** The program is meant for free live broadcasts that are open to the public. It does not
   give access to paid or private shows, does not remove DRM, and does not use anyone else's account
@@ -781,12 +796,7 @@ Such a part is never uploaded; it stays on disk.
 - **No affiliation.** This is an independent project. It is not affiliated with, endorsed by or sponsored by Bigo, Tango or
   Telegram. All names and trademarks belong to their owners.
 
-## License
-
-Live Recorder is free software, licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`).
-See [LICENSE](LICENSE) for the full text. Release notes are in [CHANGELOG.md](CHANGELOG.md).
-
-## Dependencies and acknowledgements
+## 🙏 Dependencies and acknowledgements
 
 Live Recorder stands on these projects (licences as declared by the installed packages):
 
@@ -803,3 +813,16 @@ Live Recorder stands on these projects (licences as declared by the installed pa
 `requirements.txt` has the allowed version ranges and `constraints.txt` the exact versions the tests run against (their
 dependencies, for example `requests` and `rich`, come with them under their own licences). Thanks to the authors of all these
 projects.
+
+## 📄 License
+
+Live Recorder is free software, licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`).
+See [LICENSE](LICENSE) for the full text. Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
+## 💬 Support
+
+Feel free to [fork this repository](https://github.com/soroka01/Live_recorder/fork) and adapt it. If it helped you, leave a [Star](https://github.com/soroka01/Live_recorder) so I can see it was useful.
+
+---
+
+with love ❤️
